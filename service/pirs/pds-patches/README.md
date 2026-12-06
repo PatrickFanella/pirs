@@ -60,6 +60,11 @@ lock. `select.mjs patched` restores the file dependency and patched frozen lock.
 Both selections check the vendored archive's hash. Do not commit a stock
 selection over the intended patched integration.
 
+Dependabot updates `service/pnpm-lock.yaml` only. On its npm branches,
+`.github/workflows/dependabot-lockfile.yml` copies that lock to
+`patched-lock.yaml`, rebuilds `stock-lock.yaml` from it with the published
+package, and pushes both.
+
 The CI matrix runs upstream PDS tests, Pirs smoke, cleanup and bridge tests,
 type checking, and installed-manifest consumer/restart qualification on both
 tracks. Its stock upstream suite uses source from the release tag; stock Pirs

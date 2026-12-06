@@ -1,0 +1,78 @@
+name: Dependabot lockfile
+
+# Dependabot updates service/package.json and service/pnpm-lock.yaml, but CI
+# installs from the two lock templates in service/pirs/pds-patches (select.mjs
+# copies one over pnpm-lock.yaml), so a Dependabot npm pull request failed with
+# ERR_PNPM_OUTDATED_LOCKFILE (#61). On a Dependabot npm branch, rebuild both
+# templates from Dependabot's lockfile, push them, and start Mirror CI on the new
+# commit: a push made with GITHUB_TOKEN starts no workflow.
+'on':
+  push:
+    branches:
+      - dependabot/npm_and_yarn/**
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lockfile:
+    name: Rebuild the lock templates
+    if: github.repository == 'subculture-collective/pirs' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - name: Activate the pinned pnpm
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./service/package.json").packageManager.replace(/^pnpm@/, "").split("+")[0]')
+          npm install --prefix "$RUNNER_TEMP/service-pnpm" --no-package-lock --ignore-scripts "pnpm@$version"
+          echo "$RUNNER_TEMP/service-pnpm/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Rebuild the lock templates, push them and start Mirror CI
+        shell: bash
+        working-directory: service
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          templates=pirs/pds-patches
+          # pnpm-lock.yaml is the patched track's lock. Bring it up to date with
+          # Dependabot's manifest and copy it to the patched template.
+          pnpm install --no-frozen-lockfile --lockfile-only --ignore-scripts
+          cp pnpm-lock.yaml "$templates/patched-lock.yaml"
+          # The stock lock is the same lock with the published @atproto/pds in
+          # place of the patched archive; pnpm re-resolves only that package.
+          node "$templates/select.mjs" stock
+          cp "$templates/patched-lock.yaml" pnpm-lock.yaml
+          pnpm install --no-frozen-lockfile --lockfile-only --ignore-scripts
+          cp pnpm-lock.yaml "$templates/stock-lock.yaml"
+          pnpm install --frozen-lockfile --lockfile-only --ignore-scripts
+          node "$templates/select.mjs" patched
+          pnpm install --frozen-lockfile --lockfile-only --ignore-scripts
+          # select.mjs must give back Dependabot's manifest unchanged.
+          git diff --exit-code -- package.json
+          if git diff --quiet -- pnpm-lock.yaml "$templates"; then
+            echo "The lockfile and the lock templates are up to date."
+            exit 0
+          fi
+          git add pnpm-lock.yaml "$templates/patched-lock.yaml" "$templates/stock-lock.yaml"
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'chore(deps): rebuild the PDS lock templates'
+          git push origin "HEAD:refs/heads/$BRANCH"
+          gh workflow run mirror-ci.yml --ref "$BRANCH"
