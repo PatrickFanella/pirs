@@ -53,3 +53,52 @@ updates:
           - version-update:semver-major
       # The application image is released by this repository.
       - dependency-name: ghcr.io/bluesky-social/pds
+
+  # The PDS service (pnpm). @atproto/pds is a patched local tarball, which
+  # Dependabot does not update.
+  - package-ecosystem: npm
+    directory: "/service"
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: America/Los_Angeles
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 1
+    groups:
+      service-npm:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Major upgrades are reviewed by hand.
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+
+  # The Wasmtime host and the interface spike are separate Cargo workspaces.
+  - package-ecosystem: cargo
+    directories:
+      - "/service/pirs/host"
+      - "/service/pirs/interface-spike"
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: America/Los_Angeles
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 1
+    groups:
+      cargo:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Major upgrades are reviewed by hand.
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
