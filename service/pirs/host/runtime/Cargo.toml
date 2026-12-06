@@ -18,4 +18,4 @@ sha2 = "=0.10.9"
 wasmtime = { version = "=48.0.11", default-features = false, features = ["anyhow", "cranelift", "runtime", "component-model", "std"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-libc = "=0.2.190"
+libc = "=0.2.191"
