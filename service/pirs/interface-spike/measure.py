@@ -52,7 +52,7 @@ def main():
         "machine": platform.machine(),
         "rust": version("rustc", "--version"),
         "go": version("go", "version"),
-        "wasmtime": "39.0.1 (Cargo.lock)",
+        "wasmtime": "48.0.11 (Cargo.lock)",
         "warmup_calls": 1000,
         "calls_per_batch": 10000,
         "batches_per_process": 5,

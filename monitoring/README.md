@@ -71,8 +71,10 @@ Some notes on those variables:
   `OTEL_EXPORTER_OTLP_ENDPOINT` is intentional. The PDS enables exactly the
   OTel signals you configure, so this enables metrics and leaves traces and
   logs disabled. For traces *and* logs, see [Going further](#going-further-session-events-and-traces).
-- `OTEL_SEMCONV_STABILITY_OPT_IN=http` opts into the stable HTTP semantic
-  conventions, and the dashboard is built against those names.
+- The dashboard uses the stable HTTP semantic conventions. Current Pirs images
+  (OpenTelemetry HTTP instrumentation 0.222 and later) emit only those names,
+  so `OTEL_SEMCONV_STABILITY_OPT_IN=http` has no effect on them. Older images
+  need it.
 - `OTEL_NODE_RESOURCE_DETECTORS` is not strictly required, but the default
   detector set includes AWS, GCP and Azure detectors that probe cloud metadata
   services at startup. On a plain VPS those attempts fail, and the GCP one
@@ -181,8 +183,8 @@ curl -s localhost:9090/api/v1/label/__name__/values | tr ',' '\n' | grep -Ei 'ac
 ```
 
 If you see `http_server_duration_milliseconds_*` rather than
-`http_server_request_duration_seconds_*`, you are missing
-`OTEL_SEMCONV_STABILITY_OPT_IN=http`.
+`http_server_request_duration_seconds_*`, the PDS image predates the 0.222
+instrumentation and is missing `OTEL_SEMCONV_STABILITY_OPT_IN=http`.
 
 Counters only exist once they have been incremented at least once, so a fresh
 PDS legitimately has no `account_created_total` until somebody signs up.

@@ -15,7 +15,7 @@ python3 measure.py
 Bootstrap downloads wasm-tools 1.261.0, wit-bindgen 0.62.0 and the Wasmtime
 49.0.2 preview1 reactor adapter, checks their recorded SHA-256 values, and adds
 two Rust targets. Downloads and build outputs stay under ignored directories.
-The standalone native harness uses Wasmtime 39.0.1, pinned in Cargo.lock.
+The standalone native harness uses Wasmtime 48.0.11, pinned in Cargo.lock.
 Run `python3 build.py` for subsequent builds. The script prints each command.
 
 All guests receive `seq = 42` and a 64-byte ASCII payload, check those fields,
@@ -45,7 +45,7 @@ checksums in `go-component/go.sum`. The generator pins its runtime dependency
 to `go.bytecodealliance.org/pkg` 0.2.3. That runtime needs
 `adapter_monotonic_clock_set_paused`; the 39.0.1 reactor adapter from the
 upstream example lacks it. The pinned 49.0.2 adapter works with this synchronous
-world and the harness's Wasmtime 39.0.1 runtime.
+world and the harness's Wasmtime runtime (39.0.1 then, 48.0.11 now).
 
 For author steps, count compilation and interface conversion commands, after
 tool/dependency setup: one Cargo build for either Rust interface, one Go build

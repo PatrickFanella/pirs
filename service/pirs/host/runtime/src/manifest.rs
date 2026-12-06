@@ -387,7 +387,7 @@ impl Manifest {
                 _ => bail!("unsupported component import"),
             };
             ensure!(self.has(capability), "undeclared capability import");
-            let ComponentItem::ComponentInstance(instance) = item else {
+            let ComponentItem::ComponentInstance(instance) = item.ty else {
                 bail!("invalid import kind")
             };
             for (operation, item) in instance.exports(engine) {
@@ -395,13 +395,13 @@ impl Manifest {
                 // instantiate_pre below verifies its complete shape.
                 if capability == "network.request"
                     && operation == "response"
-                    && matches!(item, ComponentItem::Type(_))
+                    && matches!(item.ty, ComponentItem::Type(_))
                 {
                     continue;
                 }
                 ensure!(
                     allowed_operations.contains(&operation)
-                        && matches!(item, ComponentItem::ComponentFunc(_)),
+                        && matches!(item.ty, ComponentItem::ComponentFunc(_)),
                     "unsupported import operation"
                 );
                 imports.push(format!("{name}.{operation}"));

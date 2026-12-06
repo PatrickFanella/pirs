@@ -268,7 +268,8 @@ impl super::pirs::sandbox::network::Host for super::CallState {
         url: String,
         headers: Vec<(String, String)>,
         body: Vec<u8>,
-    ) -> Result<std::result::Result<super::pirs::sandbox::network::Response, String>> {
+    ) -> wasmtime::Result<std::result::Result<super::pirs::sandbox::network::Response, String>>
+    {
         self.check_deadline()?;
         let Some(grant) = self.network_grant.as_ref() else {
             return Ok(Err("network capability denied".into()));

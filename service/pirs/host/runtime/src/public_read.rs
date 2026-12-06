@@ -298,9 +298,10 @@ impl super::pirs::sandbox::records_read::Host for super::CallState {
         did: String,
         collection: String,
         rkey: String,
-    ) -> Result<std::result::Result<String, String>> {
+    ) -> wasmtime::Result<std::result::Result<String, String>> {
         Ok(self
-            .public_read(did, collection, rkey, None)?
+            .public_read(did, collection, rkey, None)
+            .map_err(wasmtime::Error::from_anyhow)?
             .map(|v| String::from_utf8(v).expect("serialized JSON")))
     }
 }
@@ -311,8 +312,9 @@ impl super::pirs::sandbox::blobs_read::Host for super::CallState {
         collection: String,
         rkey: String,
         cid: String,
-    ) -> Result<std::result::Result<Vec<u8>, String>> {
+    ) -> wasmtime::Result<std::result::Result<Vec<u8>, String>> {
         self.public_read(did, collection, rkey, Some(cid))
+            .map_err(wasmtime::Error::from_anyhow)
     }
 }
 

@@ -231,13 +231,13 @@ impl crate::CallState {
     }
 }
 impl crate::pirs::sandbox::kv_read::Host for crate::CallState {
-    fn get(&mut self, key: String) -> Result<Result<Option<Vec<u8>>, String>> {
+    fn get(&mut self, key: String) -> wasmtime::Result<Result<Option<Vec<u8>>, String>> {
         Ok(self
             .storage(false)
             .and_then(|s| s.get(&key))
             .map_err(|_| "KV read denied or unavailable".into()))
     }
-    fn list(&mut self, prefix: String) -> Result<Result<Vec<String>, String>> {
+    fn list(&mut self, prefix: String) -> wasmtime::Result<Result<Vec<String>, String>> {
         Ok(self
             .storage(false)
             .and_then(|s| s.list(&prefix))
@@ -245,7 +245,7 @@ impl crate::pirs::sandbox::kv_read::Host for crate::CallState {
     }
 }
 impl crate::pirs::sandbox::kv_write::Host for crate::CallState {
-    fn set(&mut self, key: String, value: Option<Vec<u8>>) -> Result<Result<(), String>> {
+    fn set(&mut self, key: String, value: Option<Vec<u8>>) -> wasmtime::Result<Result<(), String>> {
         Ok(self
             .storage(true)
             .and_then(|s| s.set(&key, value))

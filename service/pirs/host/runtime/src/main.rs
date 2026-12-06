@@ -1,4 +1,4 @@
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, ensure};
 use clap::Parser;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -137,10 +137,10 @@ impl CallState {
         }
     }
 
-    fn check_deadline(&mut self) -> Result<()> {
+    fn check_deadline(&mut self) -> wasmtime::Result<()> {
         if Instant::now() >= self.deadline {
             self.failure = Some(Failure::Timeout);
-            bail!("call deadline exceeded");
+            wasmtime::bail!("call deadline exceeded");
         }
         Ok(())
     }
@@ -152,19 +152,19 @@ impl ResourceLimiter for CallState {
         _current: usize,
         desired: usize,
         maximum: Option<usize>,
-    ) -> Result<bool> {
+    ) -> wasmtime::Result<bool> {
         self.check_deadline()?;
         if desired > self.limits.memory_bytes || maximum.is_some_and(|m| desired > m) {
             self.failure = Some(Failure::MemoryLimit);
-            bail!("guest memory ceiling exceeded");
+            wasmtime::bail!("guest memory ceiling exceeded");
         }
         self.peak_memory = self.peak_memory.max(desired);
         Ok(true)
     }
 
-    fn memory_grow_failed(&mut self, _error: anyhow::Error) -> Result<()> {
+    fn memory_grow_failed(&mut self, _error: wasmtime::Error) -> wasmtime::Result<()> {
         self.failure = Some(Failure::MemoryLimit);
-        bail!("guest memory allocation failed")
+        wasmtime::bail!("guest memory allocation failed")
     }
 
     fn table_growing(
@@ -172,18 +172,18 @@ impl ResourceLimiter for CallState {
         _current: usize,
         desired: usize,
         maximum: Option<usize>,
-    ) -> Result<bool> {
+    ) -> wasmtime::Result<bool> {
         self.check_deadline()?;
         if desired > 4096 || maximum.is_some_and(|m| desired > m) {
             self.failure = Some(Failure::MemoryLimit);
-            bail!("guest table ceiling exceeded");
+            wasmtime::bail!("guest table ceiling exceeded");
         }
         Ok(true)
     }
 
-    fn table_grow_failed(&mut self, _error: anyhow::Error) -> Result<()> {
+    fn table_grow_failed(&mut self, _error: wasmtime::Error) -> wasmtime::Result<()> {
         self.failure = Some(Failure::MemoryLimit);
-        bail!("guest table allocation failed")
+        wasmtime::bail!("guest table allocation failed")
     }
 
     fn instances(&self) -> usize {
@@ -215,13 +215,13 @@ fn json_string_bytes(value: &str, bound: usize) -> usize {
 }
 
 impl pirs::sandbox::diagnostics::Host for CallState {
-    fn log(&mut self, message: String) -> Result<()> {
+    fn log(&mut self, message: String) -> wasmtime::Result<()> {
         self.check_deadline()?;
         let remaining = self.limits.log_bytes.saturating_sub(self.log_bytes);
         let added = json_string_bytes(&message, remaining) + usize::from(!self.logs.is_empty());
         if added > remaining {
             self.failure = Some(Failure::LogLimit);
-            bail!("guest log quota exceeded");
+            wasmtime::bail!("guest log quota exceeded");
         }
         self.log_bytes += added;
         self.logs.push(message);
@@ -287,7 +287,9 @@ impl Host {
             input_bytes: options.input_bytes as usize,
         };
         let mut config = Config::new();
-        config.epoch_interruption(true).wasm_backtrace(false);
+        config
+            .epoch_interruption(true)
+            .wasm_backtrace_max_frames(None);
         let engine = Engine::new(&config)?;
         let (bytes, manifest, installation_id) = if let Some(path) = &options.installation {
             let (bytes, manifest, receipt) = manifest::load(path, &engine)?;

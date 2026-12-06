@@ -58,7 +58,7 @@ fn describe_import(engine: &Engine, item: ComponentItem) -> serde_json::Value {
         ComponentItem::ComponentInstance(interface) => json!({
             "kind": "interface",
             "members": interface.exports(engine).map(|(name, item)| json!({
-                "name": name, "type": describe_import(engine, item)
+                "name": name, "type": describe_import(engine, item.ty)
             })).collect::<Vec<_>>()
         }),
         ComponentItem::ComponentFunc(function) => json!({
@@ -80,7 +80,7 @@ fn component(engine: &Engine, path: &Path) -> Result<serde_json::Value> {
     let imports: Vec<_> = module
         .component_type()
         .imports(engine)
-        .map(|(name, item)| json!({ "name": name, "type": describe_import(engine, item) }))
+        .map(|(name, item)| json!({ "name": name, "type": describe_import(engine, item.ty) }))
         .collect();
     let mut linker = ComponentLinker::new(engine);
     wasmtime_wasi::p2::add_to_linker_sync(&mut linker)?;
@@ -138,16 +138,16 @@ fn core(engine: &Engine, path: &Path) -> Result<serde_json::Value> {
     linker.func_wrap(
         "pirs",
         "emit",
-        |mut caller: Caller<'_, State>, ptr: u32, len: u32| -> Result<u32> {
+        |mut caller: Caller<'_, State>, ptr: u32, len: u32| -> wasmtime::Result<u32> {
             let memory = caller
                 .get_export("memory")
                 .and_then(|e| e.into_memory())
-                .ok_or_else(|| anyhow::anyhow!("guest memory missing"))?;
-            ensure!(len <= 4096, "response bound");
+                .ok_or_else(|| wasmtime::format_err!("guest memory missing"))?;
+            wasmtime::ensure!(len <= 4096, "response bound");
             let mut bytes = vec![0; len as usize];
             memory.read(&caller, ptr as usize, &mut bytes)?;
             let event: serde_json::Value = serde_json::from_slice(&bytes)?;
-            ensure!(
+            wasmtime::ensure!(
                 event["seq"] == SEQ && event["payload"] == PAYLOAD,
                 "event mismatch"
             );

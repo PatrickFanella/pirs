@@ -11,7 +11,7 @@ See [outbound request policy](../../../docs/spec/network-request.md).
 ## Build and qualify
 
 Requires Rust 1.95.0, Python 3.11 or later, and Linux for the process inspection.
-Wasmtime 39.0.1 and wit-bindgen 0.62.0 are pinned in the locked workspace.
+Wasmtime 48.0.11 and wit-bindgen 0.62.0 are pinned in the locked workspace.
 
 ```sh
 cd service/pirs/host
