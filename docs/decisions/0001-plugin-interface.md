@@ -28,7 +28,7 @@ contract. The choice does not qualify event delivery or grant enforcement.
 
 The checked-in [raw results](0001-plugin-interface.measurements.json) retain
 every sample, artifact hash and import inventory. Recorded at 2026-10-03T22:38:15.571792+00:00
-on Kvant: AMD Ryzen 9 9900X, Linux 7.2.5-4-omarchy, linux/amd64.
+on the development host: AMD Ryzen 9 9900X, Linux 7.2.5-4-omarchy, linux/amd64.
 Rust 1.95.0, Go 1.27.1, Wasmtime 39.0.1; release builds use stripped
 artifacts. The native harness is also a release build.
 
@@ -124,7 +124,7 @@ The existing PDS account/record smoke and both cleanup checks passed locally.
 Revision `be2213ddb9934a1542322f0a383f4bbe0b6f0ccc` passed hosted
 [spike run 12535](https://git.subcult.tv/subculture-collective/pirs/actions/runs/12535)
 and [PDS smoke run 12536](https://git.subcult.tv/subculture-collective/pirs/actions/runs/12536).
-The fresh Dozor container built and validated all four guests, then verified
+The fresh monitoring-host container built and validated all four guests, then verified
 153,000 callbacks per guest. The harness's optimized native build took 4m 49s.
 The PDS job passed the account/record smoke and both cleanup checks.
 

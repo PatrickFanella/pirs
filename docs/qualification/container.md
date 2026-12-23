@@ -1,7 +1,7 @@
 # Local container qualification
 
 Issue: [#4](https://git.subcult.tv/subculture-collective/pirs/issues/4).
-Observed on Kvant on 2026-10-03, linux/amd64, Docker 29.7.2, Compose 5.5.1.
+Observed on the development host on 2026-10-03, linux/amd64, Docker 29.7.2, Compose 5.5.1.
 
 ## Reproduce
 

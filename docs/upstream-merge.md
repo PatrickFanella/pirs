@@ -84,7 +84,7 @@ changes add an optional blobstore override and blobstore disposal after
 transport disposal; neither changes how Pirs attaches its listener or routes.
 The cleanup tests passed against the new disposal path.
 
-Local qualification on Kvant, Node 26.10.0 and pnpm 10.34.1:
+Local qualification on the development host, Node 26.10.0 and pnpm 10.34.1:
 
 ```text
 pnpm install --frozen-lockfile: passed
@@ -125,7 +125,7 @@ that main revision confirms both the original upstream release and the timed
 merge remain reachable.
 
 The shared `ubuntu-latest` runner had 170 queued jobs during qualification.
-Pirs's workflow was therefore routed to the existing idle `dozor` runner, with
+Pirs's workflow was therefore routed to the existing idle runner on the monitoring host, with
 the same Node 24 container, installation, smoke and cleanup commands. No runner
 configuration or other repository's job was changed. Earlier runs on the shared
 queue had not started; they are not passing evidence.
@@ -133,7 +133,7 @@ queue had not started; they are not passing evidence.
 [Hosted push run 12499](https://git.subcult.tv/subculture-collective/pirs/actions/runs/12499)
 passed on `ab99cfe0dd51b71eb4d3b7f5b53a75de3a9cfc0c`, a follow-up branch
 containing merged main and the runner/evidence changes. Its package and runtime
-code match the merged release. The Dozor job installed PDS 0.5.37, observed
+code match the merged release. The monitoring-host job installed PDS 0.5.37, observed
 the same account/commit counts and cursor advancement, and passed both cleanup
 tests. The final follow-up PR's checks are recorded in its description.
 

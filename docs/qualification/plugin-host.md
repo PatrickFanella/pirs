@@ -8,7 +8,7 @@ separate Wasmtime host with call limits and recovery. The
 
 ## Local evidence
 
-On Kvant, Linux/amd64, Rust 1.95.0, Python 3.14.7 and Wasmtime 39.0.1:
+On the development host, Linux/amd64, Rust 1.95.0, Python 3.14.7 and Wasmtime 39.0.1:
 
 ```sh
 cd service/pirs/host
@@ -45,7 +45,7 @@ not an exhaustive Wasmtime or OS security assessment.
 ## Hosted check
 
 `.gitea/workflows/host-sandbox.yaml` builds the locked workspace in a fresh
-Rust 1.95.0 Debian container on Dozor, builds both fixtures, checks formatting
+Rust 1.95.0 Debian container on the monitoring host, builds both fixtures, checks formatting
 and runs the same process qualification. Hosted run links are recorded in the PR
 after the checks finish. Local results do not establish hosted success.
 

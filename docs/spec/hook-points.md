@@ -163,8 +163,8 @@ installed-manifest cursor/restart harness passed on merged #9 source. No
 adapter is installed by default, and no deciding plugin hook gains support.
 [The patch qualification](../qualification/pds-patches.md) records exact pins,
 full-suite status and the unavailable natural next-release rebase gate.
-Hosted stock and patched jobs on October 10 reached Kvant and Kuznya but
-failed during upstream code generation before tests started. Kvant recorded
+Hosted stock and patched jobs on October 10 reached the development host and the CI VM but
+failed during upstream code generation before tests started. The development host recorded
 a job-container OOM kill. The wrapper now serializes the same workspace build
 phases; pinned-pnpm phase checks, Bash syntax and ShellCheck pass. A repaired
 hosted full-suite pass is still pending, and no hook gains evidence from this
@@ -216,13 +216,13 @@ also passed the installed static-site checks. The qualification records link
 the exact jobs. This adds hosted evidence for the existing hooks; it does not
 qualify production hosting, a natural next-release rebase or spec levels 1/2.
 The documentation revision `11875b1` subsequently hit the KV harness's
-15-second installation timeout in both WIT jobs on Kuznya. A two-CPU local
-container installed the fixture in 0.048 seconds; Kuznya showed substantial
+15-second installation timeout in both WIT jobs on the CI VM. A two-CPU local
+container installed the fixture in 0.048 seconds; the CI VM showed substantial
 I/O pressure when inspected after those failures. Storage stalls are a likely
 cause, but the job logs do not identify the blocked operation. The harness now
 allows 60 seconds for durable installation/operator commands and reports commands
 taking at least five seconds; the guest's 500 ms execution deadline is unchanged.
-All 20 KV qualification checks passed locally and on Kuznya with disposable
+All 20 KV qualification checks passed locally and on the CI VM with disposable
 state. Hosted qualification of this harness revision remains pending.
 Both WIT jobs subsequently passed at `364703a`. The patched PR track passed
 all upstream suites but then timed out waiting for event cursor 114. A disposable
@@ -246,7 +246,7 @@ unconfirmed, and hosted checks for this cleanup harness revision are pending.
 At `f33db26`, the stock push job and its single retry each failed one upstream
 OAuth browser test, at different selector/navigation waits; both passed the
 other 52 suites and all 31 snapshots. The patched tracks and stock PR track
-passed. Kuznya still showed I/O pressure with little CPU pressure. CI now gives
+passed. The CI VM still showed I/O pressure with little CPU pressure. CI now gives
 Chrome a private profile/scratch directory on a 512 MiB tmpfs, using the pinned
 Puppeteer configuration and a Chrome-only `TMPDIR`. PDS databases and durable
 state retain their ordinary filesystem. A fresh two-CPU, 4 GiB container passed

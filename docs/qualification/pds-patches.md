@@ -15,7 +15,7 @@ reproduces that tree. Package and patch SHA-256 pins live in
 
 ## Local checks, October 6, 2026
 
-Node 24.21.0, consumer pnpm 10.34.1 and upstream pnpm 11.11.0 on Sputnik.
+Node 24.21.0, consumer pnpm 10.34.1 and upstream pnpm 11.11.0 on the Linux workstation.
 All accounts, PLC documents, keys, data directories and test infrastructure
 were disposable. No public identity or production PDS was used.
 
@@ -72,9 +72,9 @@ passed on this integration revision.
 
 Revision `80b024281fd84c9c41531fbdc069f787feeb0c06` reached both online CI
 runners. Runs [14201](https://git.subcult.tv/subculture-collective/pirs/actions/runs/14201)
-on Kuznya and [14202](https://git.subcult.tv/subculture-collective/pirs/actions/runs/14202)
-on Kvant failed in stock and patched upstream builds before Jest started.
-Code generators were killed with exit 137. Kvant's kernel log identifies an
+on the CI VM and [14202](https://git.subcult.tv/subculture-collective/pirs/actions/runs/14202)
+on the development host failed in stock and patched upstream builds before Jest started.
+Code generators were killed with exit 137. The development host's kernel log identifies an
 out-of-memory kill in the exact stock job container at 01:06:29 UTC on October
 11. The pinned upstream root prebuild forces unlimited workspace parallelism.
 

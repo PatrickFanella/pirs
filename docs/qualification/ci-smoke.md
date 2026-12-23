@@ -2,7 +2,7 @@
 
 Issue: [#2](https://git.subcult.tv/subculture-collective/pirs/issues/2).
 PR: [#39](https://git.subcult.tv/subculture-collective/pirs/pulls/39).
-Observed on Kvant and git.subcult.tv on 2026-10-03.
+Observed on the development host and git.subcult.tv on 2026-10-03.
 
 ## Workflow and repository settings
 
@@ -51,7 +51,7 @@ completed first. This proves the smoke assertion fails the hosted job.
 Local frozen-lockfile installation and `pnpm smoke` passed before the probe and
 after both reverts. The local runtime was Node 26.10.0 with pnpm 10.34.1. These
 runs used the smoke script's disposable data and generated secrets, with the
-PLC URL set to loopback. Hosted jobs used Node 24 on the Kvant runner.
+PLC URL set to loopback. Hosted jobs used Node 24 on the development-host runner.
 
 ## Scope and recovery
 
@@ -67,7 +67,7 @@ publishing workflow. No image or deployment was produced by this work.
 
 Pull requests no longer start the smoke, PDS patch or interface spike
 workflows on Gitea. `.github/workflows/mirror-ci.yml` runs those checks on the
-public GitHub copy for every non-`main` branch push, and a bridge on Kvant
+public GitHub copy for every non-`main` branch push, and a bridge on the development host
 reports its `Mirror CI gate` job to Gitea as `GitHub CI / Mirror CI gate`. The
 smoke steps run in the patched PDS lane, which selects the same package and
 lockfile as `smoke.yaml`. Gitea ignores `.github/workflows` while
